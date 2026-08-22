@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Maturity Diagnostic · Executive Tool</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f0f4f9;
+            color: #0b1a2e;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .app-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px -20px rgba(0, 20, 50, 0.25);
+            padding: 2.5rem 2.8rem;
+            transition: all 0.2s;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+            .app-wrapper {
+                padding: 1.5rem 1rem;
+                border-radius: 24px;
+            }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-left h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #1a3a8a, #4f46e5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-left .sub {
+            color: #475569;
+            font-size: 1rem;
+            font-weight: 400;
+            border-left: 4px solid #4f46e5;
+            padding-left: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .badge-version {
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 0.3rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            border: 1px solid #c7d2fe;
+            white-space: nowrap;
+        }
+
+        /* ===== DIMENSIONES GRID ===== */
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin: 1.8rem 0 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dim-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.2rem 1.4rem 1.4rem;
+            border: 1px solid #e9edf2;
+            transition: border 0.2s, box-shadow 0.15s;
+        }
+
+        .dim-card:hover {
+            border-color: #b9c8e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .dim-card .dim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #0b1a2e;
+            margin-bottom: 0.75rem;
+        }
+
+        .dim-card .dim-header .dim-icon {
+            font-size: 1.2rem;
+        }
+
+        .dim-card .dim-header .dim-tag {
+            background: #e2e8f0;
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .options-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .options-stack label {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.9rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.1s ease;
+            color: #1e293b;
+        }
+
+        .options-stack label:hover {
+            background: #eef2f6;
+        }
+
+        .options-stack input[type="radio"] {
+            accent-color: #4f46e5;
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            margin-top: 0;
+        }
+
+        .dim-card.d5 {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .dim-card.d5 {
+                grid-column: 1;
+            }
+        }
+
+        /* ===== BOTONES ===== */
+        .actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0 0.5rem;
+        }
+
+        .btn-primary {
+            background: #1a3a8a;
+            color: white;
+            border: none;
+            padding: 0.8rem 2.8rem;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 18px rgba(26, 58, 138, 0.25);
+            flex: 1 1 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #102a6b;
+            transform: scale(1.01);
+            box-shadow: 0 8px 24px rgba(26, 58, 138, 0.35);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+            padding: 0.8rem 2rem;
+            font-weight: 500;
+            font-size: 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 0 1 auto;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* ===== RESULTADOS ===== */
+        .result-panel {
+            margin-top: 2.2rem;
+            padding: 1.8rem 2rem;
+            background: #f1f6fe;
+            border-radius: 28px;
+            border: 1px solid #d9e2f0;
+            display: none;
+            animation: fadeSlide 0.45s ease;
+        }
+
+        .result-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-top .level-badge {
+            background: #0b1a2e;
+            color: white;
+            padding: 0.3rem 1.6rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.2px;
+        }
+
+        .result-top .date-label {
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+        .result-metrics {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 1rem 0 1.2rem;
+        }
+
+        .score-ring {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: #1a3a8a;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .score-ring small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .level-desc {
+            font-size: 1rem;
+            color: #1e293b;
+            max-width: 400px;
+        }
+
+        .level-desc strong {
+            color: #0b1a2e;
+        }
+
+        /* Radar canvas */
+        .radar-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            margin: 1rem 0 1.2rem;
+        }
+
+        .radar-wrapper canvas {
+            max-width: 220px;
+            max-height: 220px;
+            width: 100%;
+            height: auto;
+            background: transparent;
+            border-radius: 20px;
+        }
+
+        .pillar-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .pillar-list .pill {
+            background: white;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            font-weight: 500;
+        }
+
+        .pillar-list .pill .pscore {
+            font-weight: 700;
+            color: #1a3a8a;
+        }
+
+        .reco-box {
+            background: white;
+            border-radius: 18px;
+            padding: 1.2rem 1.6rem;
+            margin-top: 1rem;
+            border-left: 6px solid #4f46e5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .reco-box strong {
+            display: block;
+            font-size: 0.95rem;
+            color: #0b1a2e;
+        }
+
+        .reco-box p {
+            margin-top: 0.3rem;
+            color: #1e293b;
+        }
+
+        .export-btn {
+            margin-top: 1.2rem;
+            background: transparent;
+            border: 1px solid #94a3b8;
+            padding: 0.4rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+            color: #1e293b;
+        }
+
+        .export-btn:hover {
+            background: #e9edf2;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            margin-top: 2.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .footer a {
+            color: #1a3a8a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* ===== UTILITY ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-muted {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1>🧠 AI Maturity Diagnostic</h1>
+                <div class="sub">Evalúa 5 dimensiones · Obtén tu hoja de ruta</div>
+            </div>
+            <div class="badge-version">v2.0 · Executive</div>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="assessmentForm" autocomplete="off">
+            <div class="dimensions-grid">
+
+                <!-- D1: Estrategia -->
+                <div class="dim-card">
+                    <div class="dim-header">
+                        <span><span class="dim-icon">🎯</span> Estrategia</span>
+                        <span class="dim-tag">D1</span>
+                    </div>
+                    <div class="options-stack">
+                        <label><input type="radio" name="d1" value="1" /> Sin plan de IA</label>
+                        <label><input type="radio" name="d1" value="2" /> Exploración aislada</label>
+                        <label><input type="radio" name="d1" value="3" /> Hoja de ruta definida</label>
+                        <label><input type="radio" name="d1" value="4" /> IA integrada en el core</label>
+                        <label><input type="radio" name="d1" value="5" /> IA como ventaja sostenible</label>
+                    </div>
+                </div>
+
+                <!-- D2: Datos -->
+                <div class="dim-card">
+                    <div class="dim-header">
+                        <span><span class="dim-icon">📊</span> Datos</span>
+                        <span class="dim-tag">D2</span>
+                    </div>
+                    <div class="options-stack">
+                        <label><input type="radio" name="d2" value="1" /> No estructurados / sin gobernanza</label>
+                        <label><input type="radio" name="d2" value="2" /> Centralizados pero aislados</label>
+                        <label><input type="radio" name="d2" value="3" /> Data lake / warehouse funcional</label>
+                        <label><input type="radio" name="d2" value="4" /> Calidad automatizada + pipelines</label>
+                        <label><input type="radio" name="d2" value="5" /> Data mesh / datos como producto</label>
+                    </div>
+                </div>
+
+                <!-- D3: Talento -->
+                <div class="dim-card">
+                    <div class="dim-header">
+                        <span><span class="dim-icon">🧑‍💻</span> Talento &amp; Cultura</span>
+                        <span class="dim-tag">D3</span>
+                    </div>
+                    <div class="options-stack">
+                        <label><input type="radio" name="d3" value="1" /> Equipo sin skills de IA</label>
+                        <label><input type="radio" name="d3" value="2" /> 1-2 entusiastas autodidactas</label>
+                        <label><input type="radio" name="d3" value="3" /> Equipo híbrido (negocio + datos)</label>
+                        <label><input type="radio" name="d3" value="4" /> Centro de excelencia (CoE)</label>
+                        <label><input type="radio" name="d3" value="5" /> Cultura data-driven total</label>
+                    </div>
+                </div>
+
+                <!-- D4: Tecnología -->
+                <div class="dim-card">
+                    <div class="dim-header">
+                        <span><span class="dim-icon">⚙️</span> Tecnología &amp; Escalabilidad</span>
+                        <span class="dim-tag">D4</span>
+                    </div>
+                    <div class="options-stack">
+                        <label><input type="radio" name="d4" value="1" /> Herramientas legacy / sin nube</label>
+                        <label><input type="radio" name="d4" value="2" /> Alguna nube, sin MLOps</label>
+                        <label><input type="radio" name="d4" value="3" /> MLOps básico (pipelines manuales)</label>
+                        <label><input type="radio" name="d4" value="4" /> MLOps automatizado + monitoreo</label>
+                        <label><input type="radio" name="d4" value="5" /> Arquitectura serverless / autoescalable</label>
+                    </div>
+                </div>
+
+                <!-- D5: Gobierno (full width) -->
+                <div class="dim-card d5">
+                    <div class="dim-header">
+                        <span><span class="dim-icon">⚖️</span> Gobierno, Riesgo &amp; Ética</span>
+                        <span class="dim-tag">D5</span>
+                    </div>
+                    <div class="options-stack" style="flex-direction:row; flex-wrap:wrap; gap:0.2rem 1rem;">
+                        <label><input type="radio" name="d5" value="1" /> Sin políticas</label>
+                        <label><input type="radio" name="d5" value="2" /> Lineamientos generales</label>
+                        <label><input type="radio" name="d5" value="3" /> Comité de ética / revisión</label>
+                        <label><input type="radio" name="d5" value="4" /> Auditoría continua + mitigación</label>
+                        <label><input type="radio" name="d5" value="5" /> Cumplimiento normativo (EU AI Act)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn-primary" id="diagnoseBtn">🔍 Diagnosticar madurez</button>
+                <button type="reset" class="btn-secondary" id="resetBtn">⟳ Reiniciar</button>
+            </div>
+        </form>
+
+        <!-- PANEL DE RESULTADOS -->
+        <div id="resultPanel" class="result-panel">
+            <div class="result-top">
+                <div>
+                    <span class="level-badge" id="levelBadge">Nivel 0</span>
+                </div>
+                <span class="date-label" id="resultDate"></span>
+            </div>
+
+            <div class="result-metrics">
+                <div class="score-ring" id="totalScore">0</div>
+                <div class="level-desc" id="levelDescription">
+                    <strong>Descripción:</strong> Aquí aparecerá el resumen de tu nivel.
+                </div>
+            </div>
+
+            <div class="radar-wrapper">
+                <canvas id="radarCanvas" width="400" height="400"></canvas>
+                <div class="pillar-list" id="pillarList">
+                    <span class="pill">🎯 Estrategia: <span class="pscore" id="p1">0</span>/5</span>
+                    <span class="pill">📊 Datos: <span class="pscore" id="p2">0</span>/5</span>
+                    <span class="pill">🧑‍💻 Talento: <span class="pscore" id="p3">0</span>/5</span>
+                    <span class="pill">⚙️ Tecnología: <span class="pscore" id="p4">0</span>/5</span>
+                    <span class="pill">⚖️ Gobierno: <span class="pscore" id="p5">0</span>/5</span>
+                </div>
+            </div>
+
+            <div class="reco-box">
+                <strong>📌 Recomendación estratégica</strong>
+                <p id="recomendationText">Basado en tu diagnóstico, aquí tienes tu siguiente paso.</p>
+            </div>
+
+            <button class="export-btn" id="exportBtn">📋 Copiar resultado al portapapeles</button>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <span>© 2026 · Herramienta para líderes de proyectos</span>
+            <span>Basado en modelo de 5 dimensiones · <a href="#" onclick="event.preventDefault();alert('Comparte este diagnóstico con tu equipo directivo.');">Guía ejecutiva</a></span>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT -->
+    <script>
+        (function() {
+            'use strict';
+
+            const form = document.getElementById('assessmentForm');
+            const diagnoseBtn = document.getElementById('diagnoseBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const resultPanel = document.getElementById('resultPanel');
+
+            // Elementos resultado
+            const totalScoreSpan = document.getElementById('totalScore');
+            const levelBadge = document.getElementById('levelBadge');
+            const levelDescription = document.getElementById('levelDescription');
+            const resultDate = document.getElementById('resultDate');
+            const p1 = document.getElementById('p1');
+            const p2 = document.getElementById('p2');
+            const p3 = document.getElementById('p3');
+            const p4 = document.getElementById('p4');
+            const p5 = document.getElementById('p5');
+            const recomendationText = document.getElementById('recomendationText');
+            const exportBtn = document.getElementById('exportBtn');
+
+            // Canvas radar
+            const canvas = document.getElementById('radarCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // ----- Niveles -----
+            const levels = [
+                { min: 5, max: 9, label: 'Nivel 1 · Inicial', desc: 'La IA es un concepto. Comienza con un piloto de bajo riesgo.' },
+                { min: 10, max: 14, label: 'Nivel 2 · Explorador', desc: 'Hay interés, pero falta estructura. Define un caso de uso concreto en 90 días.' },
+                { min: 15, max: 19, label: 'Nivel 3 · Definido', desc: 'Base sólida. Escala con foco en datos y talento híbrido.' },
+                { min: 20, max: 24, label: 'Nivel 4 · Gestionado', desc: 'IA genera valor medible. Profundiza en MLOps y gobernanza.' },
+                { min: 25, max: 25, label: 'Nivel 5 · Optimizado', desc: 'Eres referente. La IA es parte de tu ADN empresarial.' }
+            ];
+
+            function getLevel(score) {
+                if (score >= 25) return levels[4];
+                if (score >= 20) return levels[3];
+                if (score >= 15) return levels[2];
+                if (score >= 10) return levels[1];
+                return levels[0];
+            }
+
+            // ----- Recomendación mejorada -----
+            function getRecommendation(scores) {
+                const dims = [
+                    { name: 'Estrategia', key: 'd1', val: scores.d1 },
+                    { name: 'Datos', key: 'd2', val: scores.d2 },
+                    { name: 'Talento', key: 'd3', val: scores.d3 },
+                    { name: 'Tecnología', key: 'd4', val: scores.d4 },
+                    { name: 'Gobierno', key: 'd5', val: scores.d5 }
+                ];
+                dims.sort((a, b) => a.val - b.val);
+                const weakest = dims[0];
+                const strongest = dims[dims.length - 1];
+
+                let rec = `🔴 Tu dimensión más crítica es **${weakest.name}** (${weakest.val}/5). `;
+                switch (weakest.key) {
+                    case 'd1':
+                        rec += 'Te recomiendo definir un caso de negocio con ROI claro y un patrocinador ejecutivo.';
+                        break;
+                    case 'd2':
+                        rec += 'Invierte en un data warehouse y establece métricas de calidad de datos.';
+                        break;
+                    case 'd3':
+                        rec += 'Lanza un programa de upskilling o incorpora un socio tecnológico especializado.';
+                        break;
+                    case 'd4':
+                        rec += 'Adopta MLOps de forma incremental y elige una plataforma en la nube escalable.';
+                        break;
+                    case 'd5':
+                        rec += 'Crea un comité de ética y revisa el cumplimiento del EU AI Act y GDPR.';
+                        break;
+                    default:
+                        rec += 'Prioriza un plan de acción inmediato.';
+                }
+                rec += ` 🟢 Aprovecha tu fortaleza en **${strongest.name}** (${strongest.val}/5) para impulsar el cambio.`;
+                return rec;
+            }
+
+            // ----- Dibujar radar -----
+            function drawRadar(scores) {
+                const w = canvas.width;
+                const h = canvas.height;
+                const cx = w / 2;
+                const cy = h / 2;
+                const radius = Math.min(w, h) * 0.38;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const labels = ['Estrategia', 'Datos', 'Talento', 'Tecnología', 'Gobierno'];
+                const values = [scores.d1, scores.d2, scores.d3, scores.d4, scores.d5];
+                const numAxes = labels.length;
+
+                // Dibujar ejes (líneas)
+                for (let i = 0; i < numAxes; i++) {
+                    const angle = (i / numAxes) * 2 * Math.PI - Math.PI / 2;
+                    const x = cx + radius * Math.cos(angle);
+                    const y = cy + radius * Math.sin(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(x, y);
+                    ctx.strokeStyle = '#d9e2f0';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                // Dibujar anillos (grillas)
+                for (let ring = 1; ring <= 5; ring++) {
+                    const r = (radius / 5) * ring;
+                    ctx.beginPath();
+                    for (let i = 0; i <= numAxes; i++) {
+                        const angle = (i / numAxes) * 2 * Math.PI - Math.PI / 2;
+                        const x = cx + r * Math.cos(angle);
+                        const y = cy + r * Math.sin(angle);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                // Dibujar área de datos
+                ctx.beginPath();
+                for (let i = 0; i < numAxes; i++) {
+                    const val = Math.min(values[i], 5);
+                    const r = (radius / 5) * val;
+                    const angle = (i / numAxes) * 2 * Math.PI - Math.PI / 2;
+                    const x = cx + r * Math.cos(angle);
+                    const y = cy + r * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(26, 58, 138, 0.18)';
+                ctx.fill();
+                ctx.strokeStyle = '#1a3a8a';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // Puntos y etiquetas
+                for (let i = 0; i < numAxes; i++) {
+                    const val = Math.min(values[i], 5);
+                    const r = (radius / 5) * val;
+                    const angle = (i / numAxes) * 2 * Math.PI - Math.PI / 2;
+                    const x = cx + r * Math.cos(angle);
+                    const y = cy + r * Math.sin(angle);
+
+                    // punto
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = '#1a3a8a';
+                    ctx.fill();
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // etiqueta (en el extremo del eje)
+                    const lx = cx + (radius + 20) * Math.cos(angle);
+                    const ly = cy + (radius + 20) * Math.sin(angle);
+                    ctx.font = 'bold 12px Inter, Segoe UI, sans-serif';
+                    ctx.fillStyle = '#0b1a2e';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labels[i], lx, ly);
+                }
+            }
+
+            // ----- Diagnóstico principal -----
+            function runDiagnostic() {
+                const d1 = parseInt(document.querySelector('input[name="d1"]:checked')?.value || 0);
+                const d2 = parseInt(document.querySelector('input[name="d2"]:checked')?.value || 0);
+                const d3 = parseInt(document.querySelector('input[name="d3"]:checked')?.value || 0);
+                const d4 = parseInt(document.querySelector('input[name="d4"]:checked')?.value || 0);
+                const d5 = parseInt(document.querySelector('input[name="d5"]:checked')?.value || 0);
+
+                if (d1 === 0 || d2 === 0 || d3 === 0 || d4 === 0 || d5 === 0) {
+                    alert('Por favor, selecciona una opción en cada una de las 5 dimensiones.');
+                    return;
+                }
+
+                const scores = { d1, d2, d3, d4, d5 };
+                const total = d1 + d2 + d3 + d4 + d5;
+                const level = getLevel(total);
+
+                // Mostrar panel
+                resultPanel.classList.add('active');
+
+                // Actualizar UI
+                totalScoreSpan.textContent = total;
+                levelBadge.textContent = level.label;
+                levelDescription.innerHTML = `<strong>Descripción:</strong> ${level.desc}`;
+                resultDate.textContent = `📅 ${new Date().toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+                p1.textContent = d1;
+                p2.textContent = d2;
+                p3.textContent = d3;
+                p4.textContent = d4;
+                p5.textContent = d5;
+
+                recomendationText.textContent = getRecommendation(scores);
+
+                // Radar
+                drawRadar(scores);
+
+                // Scroll
+                resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ----- Exportar a texto -----
+            function exportResult() {
+                const total = totalScoreSpan.textContent;
+                const level = levelBadge.textContent;
+                const desc = levelDescription.textContent.replace('Descripción:', '').trim();
+                const rec = recomendationText.textContent;
+
+                const lines = [
+                    '🧠 DIAGNÓSTICO DE MADUREZ EN IA',
+                    '─────────────────────────────────',
+                    `Puntuación global: ${total}/25`,
+                    `Nivel: ${level}`,
+                    `Descripción: ${desc}`,
+                    '',
+                    '📊 DIMENSIONES:',
+                    `  Estrategia:   ${p1.textContent}/5`,
+                    `  Datos:        ${p2.textContent}/5`,
+                    `  Talento:      ${p3.textContent}/5`,
+                    `  Tecnología:   ${p4.textContent}/5`,
+                    `  Gobierno:     ${p5.textContent}/5`,
+                    '',
+                    '📌 RECOMENDACIÓN:',
+                    rec,
+                    '',
+                    `Generado: ${new Date().toLocaleString('es-ES')}`
+                ].join('\n');
+
+                navigator.clipboard.writeText(lines).then(() => {
+                    alert('✅ Resultado copiado al portapapeles. Pégalo en un correo o documento.');
+                }).catch(() => {
+                    // fallback
+                    const textarea = document.createElement('textarea');
+                    textarea.value = lines;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    alert('✅ Resultado copiado al portapapeles.');
+                });
+            }
+
+            // ----- Reset -----
+            function resetForm() {
+                form.reset();
+                resultPanel.classList.remove('active');
+                resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Limpiar canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // ----- Event listeners -----
+            diagnoseBtn.addEventListener('click', runDiagnostic);
+            resetBtn.addEventListener('click', resetForm);
+            exportBtn.addEventListener('click', exportResult);
+
+            // Enter en el formulario
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.target.closest('#assessmentForm')) {
+                    e.preventDefault();
+                    runDiagnostic();
+                }
+            });
+
+            // Dibujar radar en blanco al inicio
+            window.addEventListener('load', () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                // dibujar líneas de base en gris claro
+                const w = canvas.width,
+                    h = canvas.height;
+                const cx = w / 2,
+                    cy = h / 2,
+                    r = Math.min(w, h) * 0.38;
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i / 5) * 2 * Math.PI - Math.PI / 2;
+                    const x = cx + r * Math.cos(angle);
+                    const y = cy + r * Math.sin(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(x, y);
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+                // anillos
+                for (let ring = 1; ring <= 5; ring++) {
+                    const rr = (r / 5) * ring;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 5; i++) {
+                        const angle = (i / 5) * 2 * Math.PI - Math.PI / 2;
+                        const x = cx + rr * Math.cos(angle);
+                        const y = cy + rr * Math.sin(angle);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
